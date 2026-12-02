@@ -8,29 +8,27 @@ jobs:
     uses: GEWIS/actions/.github/workflows/versioning.yml@v1
 
   release-server:
-    uses: GEWIS/actions/.github/workflows/docker-release.yml@v1.11
+    uses: GEWIS/actions/.github/workflows/docker-release-trusted.yml@v1
     needs: versioning
     if: ${{ needs.versioning.outputs.next-version != '' }}
+    permissions:
+      contents: read
+      id-token: write
     with:
-      projects: "['backend']"
-      github-registry: 'true'
+      projects: '["backend"]'
       version: ${{ needs.versioning.outputs.next-version }}
-      docker-paths: "['eou/grooster-backend']"
-    secrets:
-      REGISTRY_USERNAME: ${{ secrets.SVC_GH_ABCEOU_USERNAME }}
-      REGISTRY_PASSWORD: ${{ secrets.SVC_GH_ABCEOU_PWD }}
+      docker-paths: '["eou/grooster/backend"]'
 
   release-frontend:
-    uses: GEWIS/actions/.github/workflows/docker-release.yml@v1.11
+    uses: GEWIS/actions/.github/workflows/docker-release-trusted.yml@v1
     needs: versioning
     if: ${{ needs.versioning.outputs.next-version != '' }}
+    permissions:
+      contents: read
+      id-token: write
     with:
-      projects: "['frontend']"
+      projects: '["frontend"]'
       version: ${{ needs.versioning.outputs.next-version }}
-      github-registry: 'true'
-      docker-paths: "['eou/grooster-frontend']"
+      docker-paths: '["eou/grooster/frontend"]'
       # The frontend Dockerfile needs the local generated client, which is outside its context
       build-contexts: 'grooster-client=packages/grooster-client'
-    secrets:
-      REGISTRY_USERNAME: ${{ secrets.SVC_GH_ABCEOU_USERNAME }}
-      REGISTRY_PASSWORD: ${{ secrets.SVC_GH_ABCEOU_PWD }}

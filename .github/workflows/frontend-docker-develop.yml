@@ -10,12 +10,11 @@ on:
 
 jobs:
     build-develop:
-        uses: GEWIS/actions/.github/workflows/docker-release.yml@v1
+        uses: GEWIS/actions/.github/workflows/docker-release-trusted.yml@v1
+        permissions:
+            contents: read
+            id-token: write
         with:
-            projects: "['frontend']"
-            version: 'develop'
-            docker-registry: 'abc.docker-registry.gewis.nl'
-            docker-paths: "['eou/grooster-frontend']"
-        secrets:
-            REGISTRY_USERNAME: ${{ secrets.SVC_GH_ABCEOU_USERNAME }}
-            REGISTRY_PASSWORD: ${{ secrets.SVC_GH_ABCEOU_PWD }}
+            projects: '["frontend"]'
+            docker-paths: '["eou/grooster/frontend"]'
+            build-contexts: 'grooster-client=packages/grooster-client'
