@@ -41,14 +41,14 @@
         "@gewis/prettier-config": "^2.2.2",
         "@types/node": "^22.15.17",
         "@vitejs/plugin-vue": "^5.2.3",
-        "@vue/typescript-plugin": "^2.2.10",
+        "@vue/typescript-plugin": "^3.4.0",
         "eslint": "^9.39.1",
         "globals": "^16.1.0",
         "tailwindcss-primeui": "^0.6.1",
         "typescript": "^5.8.3",
         "vite": "^6.4.5",
         "vite-plugin-vue-devtools": "^7.7.2",
-        "vue-tsc": "^2.2.10"
+        "vue-tsc": "^3.4.0"
     },
     "allowScripts": {
         "esbuild": true,
