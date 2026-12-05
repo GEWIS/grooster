@@ -863,11 +863,11 @@ export interface ShiftUpdateRequest {
      */
     'order'?: number;
     /**
-     * 
+     * Omit to leave the shift group unchanged, or send null to remove the shift from its group.
      * @type {number}
      * @memberof ShiftUpdateRequest
      */
-    'shiftGroupId'?: number;
+    'shiftGroupId'?: number | null;
 }
 /**
  * 

@@ -30,7 +30,8 @@ type ShiftCreateRequest struct {
 type ShiftUpdateRequest struct {
 	Order *int `json:"order"`
 
-	ShiftGroupID *uint `json:"shiftGroupId"`
+	// Omit to leave the shift group unchanged, or send null to remove the shift from its group.
+	ShiftGroupID NullableUint `json:"shiftGroupId" swaggertype:"integer" extensions:"x-nullable"`
 } // @name ShiftUpdateRequest
 
 type AnswerCreateRequest struct {

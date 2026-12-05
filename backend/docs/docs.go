@@ -2924,7 +2924,9 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "shiftGroupId": {
-                    "type": "integer"
+                    "description": "Omit to leave the shift group unchanged, or send null to remove the shift from its group.",
+                    "type": "integer",
+                    "x-nullable": true
                 }
             }
         },

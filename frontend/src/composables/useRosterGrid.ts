@@ -137,7 +137,8 @@ export function useRosterGrid(rosterId: Ref<number>, organId: Ref<number>) {
         }
     }
 
-    async function setShiftGroup(shiftId: number, shiftGroupId: number) {
+    /** Pass null to remove the shift from its shift group. */
+    async function setShiftGroup(shiftId: number, shiftGroupId: number | null) {
         try {
             await rosterStore.updateShift(rosterId.value, shiftId, { shiftGroupId });
         } catch (error) {

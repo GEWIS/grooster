@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **order** | **number** |  | [optional] [default to undefined]
-**shiftGroupId** | **number** |  | [optional] [default to undefined]
+**shiftGroupId** | **number** | Omit to leave the shift group unchanged, or send null to remove the shift from its group. | [optional] [default to undefined]
 
 ## Example
 
