@@ -57,8 +57,12 @@ func (s *service) UpdateRosterShift(ID uint, updateParams *ShiftUpdateRequest) (
 		updates["order"] = updateParams.Order
 	}
 
-	if updateParams.ShiftGroupID != nil {
-		updates["shift_group_id"] = updateParams.ShiftGroupID
+	if updateParams.ShiftGroupID.Set {
+		if updateParams.ShiftGroupID.Value == nil {
+			updates["shift_group_id"] = nil
+		} else {
+			updates["shift_group_id"] = *updateParams.ShiftGroupID.Value
+		}
 	}
 
 	if err := s.db.Model(&rosterShift).Updates(updates).Error; err != nil {

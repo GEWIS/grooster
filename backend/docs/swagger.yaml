@@ -322,7 +322,10 @@ definitions:
       order:
         type: integer
       shiftGroupId:
+        description: Omit to leave the shift group unchanged, or send null to remove
+          the shift from its group.
         type: integer
+        x-nullable: true
     type: object
   TemplateCreateRequest:
     properties:
