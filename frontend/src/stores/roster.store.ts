@@ -62,8 +62,8 @@ export const useRosterStore = defineStore('roster', {
             this.responsibles = {};
             this.selectedRosterId = null;
         },
-        async fetchRosters(organId: number) {
-            await ApiService.roster.getRosters(organId).then((res) => {
+        async fetchRosters(organId: number, archived = false) {
+            await ApiService.roster.getRosters(organId, archived || undefined).then((res) => {
                 res.data.forEach((roster: Roster) => {
                     if (roster.id != null) {
                         this.rosters[roster.id] = roster;

@@ -5,7 +5,7 @@ import { useToast } from 'openvue/usetoast';
 import Menu from 'openvue/menu';
 import Drawer from 'openvue/drawer';
 import SelectButton from 'openvue/selectbutton';
-import { OiClone, OiDownload, OiEllipsisH, OiPencil, OiPlus, OiTrash } from '@openvue/openicons-vue';
+import { OiClone, OiDownload, OiEllipsisH, OiHistory, OiPencil, OiPlus, OiTrash } from '@openvue/openicons-vue';
 import type { Roster } from '@gewis/grooster-backend-ts';
 import PageHeader from '@/components/common/PageHeader.vue';
 import StatusTag from '@/components/common/StatusTag.vue';
@@ -23,7 +23,7 @@ import { useRosterGrid } from '@/composables/useRosterGrid';
 import { useMediaQuery } from '@/composables/useMediaQuery';
 import { useConfirmDelete } from '@/composables/useConfirmDelete';
 import { exportRoster } from '@/helpers/exportRoster';
-import { formatRosterDate, isoWeek, parseRosterDate } from '@/helpers/date';
+import { formatRosterDate, isArchivedRoster, isoWeek, parseRosterDate } from '@/helpers/date';
 
 const route = useRoute();
 const toast = useToast();
@@ -34,10 +34,14 @@ const isLg = useMediaQuery('(min-width: 1024px)');
 
 const organId = computed(() => parseInt(route.params.id as string));
 
+// Archived rosters (dated a week or more ago) are only fetched and shown on request, for admins and owners.
+const showArchived = ref(false);
+
 // TODO Bring this filtering to backend instead of frontend
 const rosters = computed(() =>
     Object.values(rosterStore.rosters)
         .filter((r) => r.organId === organId.value)
+        .filter((r) => showArchived.value || !isArchivedRoster(r.date))
         .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') || (a.name ?? '').localeCompare(b.name ?? '')),
 );
 const roster = computed<Roster | undefined>(() =>
@@ -48,8 +52,17 @@ const loaded = ref(false);
 
 const grid = useRosterGrid(rosterId, organId);
 
+function ensureSelectedRoster() {
+    if (rosters.value.some((r) => r.id === rosterStore.selectedRosterId)) return;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const upcoming = rosters.value.find((r) => (parseRosterDate(r.date) ?? today) >= today);
+    rosterStore.setSelectedRoster((upcoming ?? rosters.value[0])?.id ?? null);
+}
+
 async function loadRosters() {
     loaded.value = false;
+    showArchived.value = false;
     try {
         await rosterStore.fetchRosters(organId.value);
     } catch (e) {
@@ -61,24 +74,42 @@ async function loadRosters() {
             life: 5000,
         });
     }
-    if (!roster.value && rosters.value.length > 0) {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const upcoming = rosters.value.find((r) => (parseRosterDate(r.date) ?? today) >= today);
-        rosterStore.setSelectedRoster((upcoming ?? rosters.value[0]).id);
-    }
+    ensureSelectedRoster();
     loaded.value = true;
     void templateStore.fetchTemplates(organId.value);
 }
 watch(organId, loadRosters, { immediate: true });
 
+async function toggleArchived() {
+    if (showArchived.value) {
+        showArchived.value = false;
+        ensureSelectedRoster();
+        return;
+    }
+    try {
+        await rosterStore.fetchRosters(organId.value, true);
+        showArchived.value = true;
+        ensureSelectedRoster();
+    } catch (e) {
+        console.error(e);
+        toast.add({
+            severity: 'error',
+            summary: 'Failed to load archived rosters',
+            detail: 'Please try again.',
+            life: 5000,
+        });
+    }
+}
+
 const date = computed(() => parseRosterDate(roster.value?.date));
+const isArchived = computed(() => isArchivedRoster(roster.value?.date));
 const template = computed(() =>
     roster.value?.templateId ? templateStore.getTemplate(roster.value.templateId) : undefined,
 );
 const rosterOptionLabel = (r: Roster) => {
     const d = parseRosterDate(r.date);
-    return d ? `${r.name} · ${formatRosterDate(d)}` : r.name;
+    const label = d ? `${r.name} · ${formatRosterDate(d)}` : r.name;
+    return isArchivedRoster(r.date) ? `${label} (archived)` : label;
 };
 
 type ViewMode = 'mine' | 'all';
@@ -151,6 +182,11 @@ const actionItems = computed(() => {
     }
     if (grid.isAdmin.value) {
         items.push({
+            label: showArchived.value ? 'Hide archived rosters' : 'Show archived rosters',
+            iconComponent: OiHistory,
+            command: () => void toggleArchived(),
+        });
+        items.push({
             label: 'Delete roster',
             iconComponent: OiTrash,
             danger: true,
@@ -186,6 +222,10 @@ function openActions(event: Event, phone: boolean) {
                     <template #meta>
                         <span v-if="date" class="inline-flex items-center gap-1.5">
                             {{ formatRosterDate(date) }} · Week {{ isoWeek(date) }}
+                        </span>
+                        <span v-if="isArchived" class="inline-flex items-center gap-1.5">
+                            <OiHistory aria-hidden="true" :size="16" />
+                            Archived
                         </span>
                         <span v-if="template" class="inline-flex items-center gap-1.5">
                             <OiClone aria-hidden="true" :size="16" />
@@ -339,6 +379,16 @@ function openActions(event: Event, phone: boolean) {
                     @click="activeDialog = 'new-roster'"
                 >
                     <template #icon><OiPlus aria-hidden="true" :size="16" /></template>
+                </Button>
+                <Button
+                    v-if="grid.isAdmin.value && !showArchived"
+                    class="h-10 text-sm"
+                    label="Show archived rosters"
+                    outlined
+                    severity="secondary"
+                    @click="toggleArchived"
+                >
+                    <template #icon><OiHistory aria-hidden="true" :size="16" /></template>
                 </Button>
             </div>
         </div>

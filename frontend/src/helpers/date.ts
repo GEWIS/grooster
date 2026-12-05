@@ -7,6 +7,16 @@ export function parseRosterDate(value: string | undefined): Date | null {
     return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
 }
 
+/** This mirrors the backend: a roster dated a week or more ago is archived. */
+export function isArchivedRoster(value: string | undefined): boolean {
+    const date = parseRosterDate(value);
+    if (!date) return false;
+    const cutoff = new Date();
+    cutoff.setHours(0, 0, 0, 0);
+    cutoff.setDate(cutoff.getDate() - 7);
+    return date <= cutoff;
+}
+
 export function toRosterDate(date: Date): string {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
