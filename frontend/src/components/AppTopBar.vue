@@ -9,6 +9,7 @@ import {
     OiChevronDown,
     OiClone,
     OiDesktop,
+    OiIdCard,
     OiMoon,
     OiSun,
     OiTable,
@@ -39,6 +40,7 @@ const navItems = computed<NavItem[]>(() => {
     const items: NavItem[] = [
         { label: 'Rosters', to: `/rosters/${organ}`, icon: OiTable },
         { label: 'Templates', to: `/templates/${organ}`, icon: OiClone },
+        { label: 'Responsibles', to: `/responsibles/${organ}`, icon: OiIdCard },
     ];
     if (authStore.can([Role.Admin, Role.Owner])) {
         items.push({ label: 'Members', to: `/organ/${organ}/profile`, icon: OiUsers });

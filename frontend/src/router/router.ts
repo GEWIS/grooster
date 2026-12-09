@@ -8,6 +8,7 @@ import { useOrganStore } from '@/stores/organ.store';
 import { useRosterStore } from '@/stores/roster.store';
 import { useUserStore } from '@/stores/user.store';
 import OrganMemberSettings from '@/views/OrganMemberSettings.vue';
+import RosterResponsibles from '@/views/RosterResponsibles.vue';
 
 const routes: RouteRecordRaw[] = [
     { path: '/', component: OrganView },
@@ -21,6 +22,12 @@ const routes: RouteRecordRaw[] = [
         path: '/templates/:id',
         name: 'templates',
         component: RosterTemplateView,
+        meta: { requireOrgan: true },
+    },
+    {
+        path: '/responsibles/:id',
+        name: 'responsibles',
+        component: RosterResponsibles,
         meta: { requireOrgan: true },
     },
     { path: '/callback', component: OrganView },

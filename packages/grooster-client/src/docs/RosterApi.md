@@ -9,6 +9,7 @@ All URIs are relative to *http://localhost*
 |[**deleteRoster**](#deleteroster) | **DELETE** /rosters/{rosterId} | DeleteRoster a roster|
 |[**deleteRosterResponsible**](#deleterosterresponsible) | **DELETE** /rosters/{rosterId}/responsibles/{userId} | Delete a roster responsible|
 |[**fillRoster**](#fillroster) | **POST** /rosters/{rosterId}/fill | Fills a roster with the linked user template preferences|
+|[**getOrganRosterResponsibles**](#getorganrosterresponsibles) | **GET** /organs/{organId}/roster-responsibles | Get organ roster responsibles|
 |[**getRoster**](#getroster) | **GET** /rosters/{rosterId} | Get a specific roster by id|
 |[**getRosterResponsibles**](#getrosterresponsibles) | **GET** /rosters/{rosterId}/responsibles | Get roster responsibles|
 |[**getRosters**](#getrosters) | **GET** /organs/{organId}/rosters | Get all rosters of an organ, optionally filtered by date or archived state|
@@ -285,6 +286,69 @@ const { status, data } = await apiInstance.fillRoster(
 |**200** | OK |  -  |
 |**400** | Bad Request |  -  |
 |**404** | Not Found |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getOrganRosterResponsibles**
+> Array<RosterResponsible> getOrganRosterResponsibles()
+
+Returns the responsibles of all rosters of an organ, using the same archived filter as getRosters. Callable by any member of the organ.
+
+### Example
+
+```typescript
+import {
+    RosterApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new RosterApi(configuration);
+
+let organId: number; //Organ ID (default to undefined)
+let archived: boolean; // (optional) (default to undefined)
+let date: string; // (optional) (default to undefined)
+let id: number; // (optional) (default to undefined)
+
+const { status, data } = await apiInstance.getOrganRosterResponsibles(
+    organId,
+    archived,
+    date,
+    id
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **organId** | [**number**] | Organ ID | defaults to undefined|
+| **archived** | [**boolean**] |  | (optional) defaults to undefined|
+| **date** | [**string**] |  | (optional) defaults to undefined|
+| **id** | [**number**] |  | (optional) defaults to undefined|
+
+
+### Return type
+
+**Array<RosterResponsible>**
+
+### Authorization
+
+[BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+|**400** | Invalid request |  -  |
+|**403** | Insufficient organ permissions |  -  |
+|**500** | Internal server error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

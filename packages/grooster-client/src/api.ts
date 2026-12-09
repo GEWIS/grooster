@@ -1972,6 +1972,58 @@ export const RosterApiAxiosParamCreator = function (configuration?: Configuratio
             };
         },
         /**
+         * Returns the responsibles of all rosters of an organ, using the same archived filter as getRosters. Callable by any member of the organ.
+         * @summary Get organ roster responsibles
+         * @param {number} organId Organ ID
+         * @param {boolean} [archived] 
+         * @param {string} [date] 
+         * @param {number} [id] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getOrganRosterResponsibles: async (organId: number, archived?: boolean, date?: string, id?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'organId' is not null or undefined
+            assertParamExists('getOrganRosterResponsibles', 'organId', organId)
+            const localVarPath = `/organs/{organId}/roster-responsibles`
+                .replace(`{${"organId"}}`, encodeURIComponent(String(organId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication BearerAuth required
+            await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
+
+            if (archived !== undefined) {
+                localVarQueryParameter['archived'] = archived;
+            }
+
+            if (date !== undefined) {
+                localVarQueryParameter['date'] = date;
+            }
+
+            if (id !== undefined) {
+                localVarQueryParameter['id'] = id;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary Get a specific roster by id
          * @param {number} rosterId Roster ID
@@ -2219,6 +2271,22 @@ export const RosterApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Returns the responsibles of all rosters of an organ, using the same archived filter as getRosters. Callable by any member of the organ.
+         * @summary Get organ roster responsibles
+         * @param {number} organId Organ ID
+         * @param {boolean} [archived] 
+         * @param {string} [date] 
+         * @param {number} [id] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getOrganRosterResponsibles(organId: number, archived?: boolean, date?: string, id?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<RosterResponsible>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getOrganRosterResponsibles(organId, archived, date, id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['RosterApi.getOrganRosterResponsibles']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 
          * @summary Get a specific roster by id
          * @param {number} rosterId Roster ID
@@ -2338,6 +2406,19 @@ export const RosterApiFactory = function (configuration?: Configuration, basePat
             return localVarFp.fillRoster(rosterId, options).then((request) => request(axios, basePath));
         },
         /**
+         * Returns the responsibles of all rosters of an organ, using the same archived filter as getRosters. Callable by any member of the organ.
+         * @summary Get organ roster responsibles
+         * @param {number} organId Organ ID
+         * @param {boolean} [archived] 
+         * @param {string} [date] 
+         * @param {number} [id] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getOrganRosterResponsibles(organId: number, archived?: boolean, date?: string, id?: number, options?: RawAxiosRequestConfig): AxiosPromise<Array<RosterResponsible>> {
+            return localVarFp.getOrganRosterResponsibles(organId, archived, date, id, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary Get a specific roster by id
          * @param {number} rosterId Roster ID
@@ -2452,6 +2533,21 @@ export class RosterApi extends BaseAPI {
      */
     public fillRoster(rosterId: number, options?: RawAxiosRequestConfig) {
         return RosterApiFp(this.configuration).fillRoster(rosterId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Returns the responsibles of all rosters of an organ, using the same archived filter as getRosters. Callable by any member of the organ.
+     * @summary Get organ roster responsibles
+     * @param {number} organId Organ ID
+     * @param {boolean} [archived] 
+     * @param {string} [date] 
+     * @param {number} [id] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof RosterApi
+     */
+    public getOrganRosterResponsibles(organId: number, archived?: boolean, date?: string, id?: number, options?: RawAxiosRequestConfig) {
+        return RosterApiFp(this.configuration).getOrganRosterResponsibles(organId, archived, date, id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

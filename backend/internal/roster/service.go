@@ -34,6 +34,8 @@ type Service interface {
 	GetRosterResponsibles(rosterID uint) ([]*models.RosterResponsible, error)
 	CreateRosterResponsible(rosterID uint, userID uint) (*models.RosterResponsible, error)
 	DeleteRosterResponsible(rosterID uint, userID uint) error
+
+	GetOrganRosterResponsibles(organID uint, params *FilterParams) ([]*models.RosterResponsible, error)
 }
 
 type UserProvider interface {
@@ -327,6 +329,26 @@ func (s *service) DeleteRosterResponsible(rosterID uint, userID uint) error {
 		return gorm.ErrRecordNotFound
 	}
 	return nil
+}
+
+func (s *service) GetOrganRosterResponsibles(organID uint, params *FilterParams) ([]*models.RosterResponsible, error) {
+	oneWeekAgo := time.Now().UTC().AddDate(0, 0, -7)
+
+	db := s.db.Model(&models.RosterResponsible{}).
+		Joins("JOIN rosters ON rosters.id = roster_responsibles.roster_id").
+		Where("rosters.organ_id = ?", organID)
+
+	if params.Archived != nil && *params.Archived {
+		db = db.Where("rosters.date < ?", oneWeekAgo)
+	} else {
+		db = db.Where("rosters.date >= ?", oneWeekAgo)
+	}
+
+	var responsibles []*models.RosterResponsible
+	if err := db.Find(&responsibles).Error; err != nil {
+		return nil, err
+	}
+	return responsibles, nil
 }
 
 func (s *service) createSavedShift(rID uint, shift *models.RosterShift) error {
