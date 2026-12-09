@@ -42,6 +42,9 @@ func NewRosterHandler(rosterService Service, rg *gin.RouterGroup, db *gorm.DB) *
 
 	organ.POST("/shift-groups", requireOrganRoleParam(db, "organId", models.RoleAdmin), h.CreateShiftGroup)
 	organ.GET("/shift-groups", h.GetShiftGroups)
+
+	organ.GET("/roster-responsibles", requireOrganRoleParam(db, "organId", models.RoleMember), h.GetOrganRosterResponsibles)
+
 	shiftGroup.GET("", h.GetShiftGroup)
 
 	shiftGroup.GET("/priorities", requireShiftGroupOrganRoleParam(db, "shiftGroupId", models.RoleAdmin), h.GetShiftGroupPriorities)
@@ -470,4 +473,41 @@ func (h *Handler) DeleteRosterResponsible(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Responsible deleted successfully"})
+}
+
+// GetOrganRosterResponsibles
+//
+//	@Summary		Get organ roster responsibles
+//	@Description	Returns the responsibles of all rosters of an organ, using the same archived filter as getRosters. Callable by any member of the organ.
+//	@Security		BearerAuth
+//	@Tags			Roster
+//	@Accept			json
+//	@Produce		json
+//	@Param			organId	path		int					true	"Organ ID"
+//	@Param			filter	query		RosterFilterParams	false	"Filter parameters"
+//	@Success		200		{array}		models.RosterResponsible
+//	@Failure		400		{string}	string	"Invalid request"
+//	@Failure		403		{string}	string	"Insufficient organ permissions"
+//	@Failure		500		{string}	string	"Internal server error"
+//	@ID				getOrganRosterResponsibles
+//	@Router			/organs/{organId}/roster-responsibles [get]
+func (h *Handler) GetOrganRosterResponsibles(c *gin.Context) {
+	organID, ok := httputil.MustPathUint(c, "organId")
+	if !ok {
+		return
+	}
+
+	var params FilterParams
+	if err := c.ShouldBindQuery(&params); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	responsibles, err := h.rosterService.GetOrganRosterResponsibles(organID, &params)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, responsibles)
 }

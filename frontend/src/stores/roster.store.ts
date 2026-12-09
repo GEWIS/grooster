@@ -209,6 +209,24 @@ export const useRosterStore = defineStore('roster', {
                 console.error('Failed to fetch roster responsibles:', error);
             }
         },
+        /** Fetches the responsibles of all (non-archived) rosters of an organ in one request. */
+        async fetchOrganResponsibles(organId: number) {
+            const response = await ApiService.roster.getOrganRosterResponsibles(organId);
+            const grouped: Record<number, RosterResponsible[]> = {};
+            for (const responsible of response.data) {
+                (grouped[responsible.rosterId] ??= []).push(responsible);
+            }
+
+            // Rosters of this organ without responsibles must end up empty, not keep stale entries
+            for (const roster of Object.values<Roster>(this.rosters)) {
+                if (roster.organId === organId) grouped[roster.id] ??= [];
+            }
+
+            this.responsibles = {
+                ...this.responsibles,
+                ...grouped,
+            };
+        },
         async addResponsible(rosterId: number, userId: number) {
             const response = await ApiService.roster.createRosterResponsible(rosterId, { userId });
             const existing = this.responsibles[rosterId] ?? [];
