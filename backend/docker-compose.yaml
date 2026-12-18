@@ -1,3 +1,5 @@
+name: grooster
+
 services:
   db:
     image: mysql:8.0
